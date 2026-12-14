@@ -32,8 +32,10 @@ on:
     secrets:
       PIPELINES_READ_TOKEN:
         required: true
+      # Babylist (PLAT-1021): optional, like ORG_REPO_ADMIN_TOKEN. It's only the fallback when the
+      # Gruntwork.io App can't issue the infra-root-write token, so callers can stop passing it.
       INFRA_ROOT_WRITE_TOKEN:
-        required: true
+        required: false
       ORG_REPO_ADMIN_TOKEN:
         required: false
 
