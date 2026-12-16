@@ -37,7 +37,7 @@ on:
           required: false
 env:
   PIPELINES_CLI_VERSION: v0.39.6
-  PIPELINES_ACTIONS_VERSION: 512e70bc8c87e326a6bb8af7deed2764d3e54a06 # v3.6.5
+  PIPELINES_ACTIONS_VERSION: b230a1fab57ee4d4c558e1d17fecb7deb2f4fa5e # v3.6.5-babylist.1
   BOILERPLATE_VERSION: v0.5.16
   GRUNTWORK_INSTALLER_VERSION: v0.0.40
 
@@ -69,9 +69,9 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           path: pipelines-actions
-          repository: gruntwork-io/pipelines-actions
+          repository: babylist/pipelines-actions
           ref: ${{ env.PIPELINES_ACTIONS_VERSION }}
-          token: ${{ steps.pipelines-gruntwork-read-token.outputs.PIPELINES_TOKEN }}
+          token: ${{ steps.pipelines-customer-org-read-token.outputs.PIPELINES_TOKEN }}
 
       - name: Check out repo code
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -119,9 +119,9 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           path: pipelines-actions
-          repository: gruntwork-io/pipelines-actions
+          repository: babylist/pipelines-actions
           ref: ${{ env.PIPELINES_ACTIONS_VERSION }}
-          token: ${{ steps.pipelines-gruntwork-read-token.outputs.PIPELINES_TOKEN }}
+          token: ${{ steps.pipelines-customer-org-read-token.outputs.PIPELINES_TOKEN }}
 
       - name: Check out repo code
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -174,9 +174,9 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           path: pipelines-actions
-          repository: gruntwork-io/pipelines-actions
+          repository: babylist/pipelines-actions
           ref: ${{ env.PIPELINES_ACTIONS_VERSION }}
-          token: ${{ steps.pipelines-gruntwork-read-token.outputs.PIPELINES_TOKEN }}
+          token: ${{ steps.pipelines-customer-org-read-token.outputs.PIPELINES_TOKEN }}
 
       - name: Check out repo code
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
