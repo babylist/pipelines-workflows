@@ -56,7 +56,7 @@ jobs:
     steps:
       - name: Fetch Gruntwork Read Token
         id: pipelines-gruntwork-read-token
-        uses: gruntwork-io/pipelines-credentials@477e4631588928f2fabe669a72ca6b1a5ebf1ca3 # v1
+        uses: gruntwork-io/pipelines-credentials@02e99677f9ec08dacc2cd06eeaad126b743c5527 # v1.3.1
         with:
           PIPELINES_TOKEN_PATH: "pipelines-read/gruntwork-io"
           FALLBACK_TOKEN: ${{ secrets.PIPELINES_READ_TOKEN }}
@@ -64,7 +64,7 @@ jobs:
 
       - name: Fetch Org Read Token
         id: pipelines-customer-org-read-token
-        uses: gruntwork-io/pipelines-credentials@477e4631588928f2fabe669a72ca6b1a5ebf1ca3 # v1
+        uses: gruntwork-io/pipelines-credentials@02e99677f9ec08dacc2cd06eeaad126b743c5527 # v1.3.1
         with:
           PIPELINES_TOKEN_PATH: pipelines-read/${{ github.repository_owner }}
           FALLBACK_TOKEN: ${{ secrets.PIPELINES_READ_TOKEN }}
@@ -187,7 +187,7 @@ jobs:
     steps:
       - name: Fetch Gruntwork Read Token
         id: pipelines-gruntwork-read-token
-        uses: gruntwork-io/pipelines-credentials@477e4631588928f2fabe669a72ca6b1a5ebf1ca3 # v1
+        uses: gruntwork-io/pipelines-credentials@02e99677f9ec08dacc2cd06eeaad126b743c5527 # v1.3.1
         with:
           PIPELINES_TOKEN_PATH: "pipelines-read/gruntwork-io"
           FALLBACK_TOKEN: ${{ secrets.PIPELINES_READ_TOKEN }}
@@ -195,7 +195,7 @@ jobs:
 
       - name: Fetch Org Read Token
         id: pipelines-customer-org-read-token
-        uses: gruntwork-io/pipelines-credentials@477e4631588928f2fabe669a72ca6b1a5ebf1ca3 # v1
+        uses: gruntwork-io/pipelines-credentials@02e99677f9ec08dacc2cd06eeaad126b743c5527 # v1.3.1
         with:
           PIPELINES_TOKEN_PATH: pipelines-read/${{ github.repository_owner }}
           FALLBACK_TOKEN: ${{ secrets.PIPELINES_READ_TOKEN }}
@@ -384,7 +384,7 @@ jobs:
     steps:
       - name: Fetch Gruntwork Read Token
         id: pipelines-gruntwork-read-token
-        uses: gruntwork-io/pipelines-credentials@477e4631588928f2fabe669a72ca6b1a5ebf1ca3 # v1
+        uses: gruntwork-io/pipelines-credentials@02e99677f9ec08dacc2cd06eeaad126b743c5527 # v1.3.1
         with:
           PIPELINES_TOKEN_PATH: "pipelines-read/gruntwork-io"
           FALLBACK_TOKEN: ${{ secrets.PIPELINES_READ_TOKEN }}
@@ -392,7 +392,7 @@ jobs:
 
       - name: Fetch Org Read Token
         id: pipelines-customer-org-read-token
-        uses: gruntwork-io/pipelines-credentials@477e4631588928f2fabe669a72ca6b1a5ebf1ca3 # v1
+        uses: gruntwork-io/pipelines-credentials@02e99677f9ec08dacc2cd06eeaad126b743c5527 # v1.3.1
         with:
           PIPELINES_TOKEN_PATH: pipelines-read/${{ github.repository_owner }}
           FALLBACK_TOKEN: ${{ secrets.PIPELINES_READ_TOKEN }}
