@@ -1,0 +1,24 @@
+name: PR Review Channel Guide
+
+on:
+  pull_request:
+    types: [opened, ready_for_review, review_requested]
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+jobs:
+  review-channels:
+    if: ${{ !github.event.pull_request.draft }}
+    uses: babylist/.github/.github/workflows/pr-review-channels.yml@8025c8fa2109d602fc3f3c8da437490395479b69 # main as of 2026-12-11
+    # See https://github.com/babylist/.github/blob/main/.github/workflows/pr-review-channels.yml
+    # for full input documentation.
+    with:
+      default-channel: '{"name": "Platform", "channel": "#tech-platform-reviews"}'
+      team-channel-map: |
+        {
+          "platform":       {"name": "Platform", "channel": "#tech-platform-reviews"},
+          "platform-admin": {"name": "Platform", "channel": "#tech-platform-reviews"}
+        }
