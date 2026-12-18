@@ -54,21 +54,18 @@ jobs:
     if: ${{ !inputs.unlock_all }}
     runs-on: ${{ fromJSON(inputs.runner) }}
     steps:
-      - name: Fetch Gruntwork Read Token
-        id: pipelines-gruntwork-read-token
-        uses: gruntwork-io/pipelines-credentials@02e99677f9ec08dacc2cd06eeaad126b743c5527 # v1.3.1
+      - name: Fetch Pipelines Tokens
+        id: pipelines-tokens
+        uses: gruntwork-io/pipelines-credentials@6b0ac7113cc225adb510ae9e2e61e4a8f536b5d2 # v2.1.0
+        env:
+          PIPELINES_READ_TOKEN: ${{ secrets.PIPELINES_READ_TOKEN }}
         with:
-          PIPELINES_TOKEN_PATH: "pipelines-read/gruntwork-io"
-          FALLBACK_TOKEN: ${{ secrets.PIPELINES_READ_TOKEN }}
           api_base_url: ${{ inputs.api_base_url }}
-
-      - name: Fetch Org Read Token
-        id: pipelines-customer-org-read-token
-        uses: gruntwork-io/pipelines-credentials@02e99677f9ec08dacc2cd06eeaad126b743c5527 # v1.3.1
-        with:
-          PIPELINES_TOKEN_PATH: pipelines-read/${{ github.repository_owner }}
-          FALLBACK_TOKEN: ${{ secrets.PIPELINES_READ_TOKEN }}
-          api_base_url: ${{ inputs.api_base_url }}
+          token_requests: |
+            [
+              {"name": "gruntwork_read", "path": "pipelines-read/gruntwork-io", "fallback_env": "PIPELINES_READ_TOKEN"},
+              {"name": "org_read", "path": "pipelines-read/${{ github.repository_owner }}", "fallback_env": "PIPELINES_READ_TOKEN"}
+            ]
 
       - name: Checkout Pipelines Actions
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -76,21 +73,21 @@ jobs:
           path: pipelines-actions
           repository: babylist/pipelines-actions
           ref: ${{ env.PIPELINES_ACTIONS_VERSION }}
-          token: ${{ steps.pipelines-customer-org-read-token.outputs.PIPELINES_TOKEN }}
+          token: ${{ fromJson(steps.pipelines-tokens.outputs.tokens_json || '{}').org_read }}
 
       - name: Check out repo code
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           path: infra-live-repo
           fetch-depth: 0
-          token: ${{ steps.pipelines-customer-org-read-token.outputs.PIPELINES_TOKEN }}
+          token: ${{ fromJson(steps.pipelines-tokens.outputs.tokens_json || '{}').org_read }}
 
       - name: Bootstrap Workflow
         id: gruntwork_context
         uses: ./pipelines-actions/.github/actions/pipelines-bootstrap
         with:
-          PIPELINES_GRUNTWORK_READ_TOKEN: ${{ steps.pipelines-gruntwork-read-token.outputs.PIPELINES_TOKEN }}
-          PIPELINES_CUSTOMER_ORG_READ_TOKEN: ${{ steps.pipelines-customer-org-read-token.outputs.PIPELINES_TOKEN }}
+          PIPELINES_GRUNTWORK_READ_TOKEN: ${{ fromJson(steps.pipelines-tokens.outputs.tokens_json || '{}').gruntwork_read }}
+          PIPELINES_CUSTOMER_ORG_READ_TOKEN: ${{ fromJson(steps.pipelines-tokens.outputs.tokens_json || '{}').org_read }}
           working_directory: ${{ inputs.working_directory }}
           terragrunt_command: "force-unlock -force ${{ inputs.lock_id }}"
           branch: "main"
@@ -138,8 +135,8 @@ jobs:
       - name: Configure code auth
         uses: ./pipelines-actions/.github/actions/pipelines-code-auth
         with:
-          PIPELINES_GRUNTWORK_READ_TOKEN: ${{ steps.pipelines-gruntwork-read-token.outputs.PIPELINES_TOKEN }}
-          PIPELINES_CUSTOMER_ORG_READ_TOKEN: ${{ steps.pipelines-customer-org-read-token.outputs.PIPELINES_TOKEN }}
+          PIPELINES_GRUNTWORK_READ_TOKEN: ${{ fromJson(steps.pipelines-tokens.outputs.tokens_json || '{}').gruntwork_read }}
+          PIPELINES_CUSTOMER_ORG_READ_TOKEN: ${{ fromJson(steps.pipelines-tokens.outputs.tokens_json || '{}').org_read }}
 
       - name: "Run terragrunt stack generate in ${{ inputs.working_directory }}"
         id: terragrunt_stack_generate
@@ -158,8 +155,8 @@ jobs:
         env:
           TERRAGRUNT_AUTH_PROVIDER_CMD: "pipelines auth terragrunt-credentials --ci github-actions --cloud aws --wd . --disk-cache-duration-minutes 10"
         with:
-          PIPELINES_GRUNTWORK_READ_TOKEN: ${{ steps.pipelines-gruntwork-read-token.outputs.PIPELINES_TOKEN }}
-          PIPELINES_CUSTOMER_ORG_READ_TOKEN: ${{ steps.pipelines-customer-org-read-token.outputs.PIPELINES_TOKEN }}
+          PIPELINES_GRUNTWORK_READ_TOKEN: ${{ fromJson(steps.pipelines-tokens.outputs.tokens_json || '{}').gruntwork_read }}
+          PIPELINES_CUSTOMER_ORG_READ_TOKEN: ${{ fromJson(steps.pipelines-tokens.outputs.tokens_json || '{}').org_read }}
           tf_binary: ${{ steps.gruntwork_context.outputs.tf_binary }}
           working_directory: ${{ steps.gruntwork_context.outputs.working_directory }}
           terragrunt_command: ${{ steps.gruntwork_context.outputs.terragrunt_command }}
@@ -185,21 +182,18 @@ jobs:
     if: ${{ inputs.unlock_all }}
     runs-on: ${{ fromJSON(inputs.runner) }}
     steps:
-      - name: Fetch Gruntwork Read Token
-        id: pipelines-gruntwork-read-token
-        uses: gruntwork-io/pipelines-credentials@02e99677f9ec08dacc2cd06eeaad126b743c5527 # v1.3.1
+      - name: Fetch Pipelines Tokens
+        id: pipelines-tokens
+        uses: gruntwork-io/pipelines-credentials@6b0ac7113cc225adb510ae9e2e61e4a8f536b5d2 # v2.1.0
+        env:
+          PIPELINES_READ_TOKEN: ${{ secrets.PIPELINES_READ_TOKEN }}
         with:
-          PIPELINES_TOKEN_PATH: "pipelines-read/gruntwork-io"
-          FALLBACK_TOKEN: ${{ secrets.PIPELINES_READ_TOKEN }}
           api_base_url: ${{ inputs.api_base_url }}
-
-      - name: Fetch Org Read Token
-        id: pipelines-customer-org-read-token
-        uses: gruntwork-io/pipelines-credentials@02e99677f9ec08dacc2cd06eeaad126b743c5527 # v1.3.1
-        with:
-          PIPELINES_TOKEN_PATH: pipelines-read/${{ github.repository_owner }}
-          FALLBACK_TOKEN: ${{ secrets.PIPELINES_READ_TOKEN }}
-          api_base_url: ${{ inputs.api_base_url }}
+          token_requests: |
+            [
+              {"name": "gruntwork_read", "path": "pipelines-read/gruntwork-io", "fallback_env": "PIPELINES_READ_TOKEN"},
+              {"name": "org_read", "path": "pipelines-read/${{ github.repository_owner }}", "fallback_env": "PIPELINES_READ_TOKEN"}
+            ]
 
       - name: Checkout Pipelines Actions
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -207,21 +201,21 @@ jobs:
           path: pipelines-actions
           repository: babylist/pipelines-actions
           ref: ${{ env.PIPELINES_ACTIONS_VERSION }}
-          token: ${{ steps.pipelines-customer-org-read-token.outputs.PIPELINES_TOKEN }}
+          token: ${{ fromJson(steps.pipelines-tokens.outputs.tokens_json || '{}').org_read }}
 
       - name: Check out repo code
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           path: infra-live-repo
           fetch-depth: 0
-          token: ${{ steps.pipelines-customer-org-read-token.outputs.PIPELINES_TOKEN }}
+          token: ${{ fromJson(steps.pipelines-tokens.outputs.tokens_json || '{}').org_read }}
 
       - name: Bootstrap Workflow
         id: gruntwork_context
         uses: ./pipelines-actions/.github/actions/pipelines-bootstrap
         with:
-          PIPELINES_GRUNTWORK_READ_TOKEN: ${{ steps.pipelines-gruntwork-read-token.outputs.PIPELINES_TOKEN }}
-          PIPELINES_CUSTOMER_ORG_READ_TOKEN: ${{ steps.pipelines-customer-org-read-token.outputs.PIPELINES_TOKEN }}
+          PIPELINES_GRUNTWORK_READ_TOKEN: ${{ fromJson(steps.pipelines-tokens.outputs.tokens_json || '{}').gruntwork_read }}
+          PIPELINES_CUSTOMER_ORG_READ_TOKEN: ${{ fromJson(steps.pipelines-tokens.outputs.tokens_json || '{}').org_read }}
           working_directory: ${{ inputs.working_directory }}
           terragrunt_command: "init"
           branch: "main"
@@ -255,8 +249,8 @@ jobs:
       - name: Configure code auth
         uses: ./pipelines-actions/.github/actions/pipelines-code-auth
         with:
-          PIPELINES_GRUNTWORK_READ_TOKEN: ${{ steps.pipelines-gruntwork-read-token.outputs.PIPELINES_TOKEN }}
-          PIPELINES_CUSTOMER_ORG_READ_TOKEN: ${{ steps.pipelines-customer-org-read-token.outputs.PIPELINES_TOKEN }}
+          PIPELINES_GRUNTWORK_READ_TOKEN: ${{ fromJson(steps.pipelines-tokens.outputs.tokens_json || '{}').gruntwork_read }}
+          PIPELINES_CUSTOMER_ORG_READ_TOKEN: ${{ fromJson(steps.pipelines-tokens.outputs.tokens_json || '{}').org_read }}
 
       - name: Generate stacks if needed
         id: generate_stacks
@@ -285,7 +279,7 @@ jobs:
         shell: bash
         id: unlock_tables
         env:
-          GH_TOKEN: ${{ steps.pipelines-customer-org-read-token.outputs.PIPELINES_TOKEN }}
+          GH_TOKEN: ${{ fromJson(steps.pipelines-tokens.outputs.tokens_json || '{}').org_read }}
         run: |
           set +x
           set +e
@@ -382,21 +376,18 @@ jobs:
       matrix:
         working_directory: ${{ fromJson(needs.unlock_all.outputs.unlock_folders) }}
     steps:
-      - name: Fetch Gruntwork Read Token
-        id: pipelines-gruntwork-read-token
-        uses: gruntwork-io/pipelines-credentials@02e99677f9ec08dacc2cd06eeaad126b743c5527 # v1.3.1
+      - name: Fetch Pipelines Tokens
+        id: pipelines-tokens
+        uses: gruntwork-io/pipelines-credentials@6b0ac7113cc225adb510ae9e2e61e4a8f536b5d2 # v2.1.0
+        env:
+          PIPELINES_READ_TOKEN: ${{ secrets.PIPELINES_READ_TOKEN }}
         with:
-          PIPELINES_TOKEN_PATH: "pipelines-read/gruntwork-io"
-          FALLBACK_TOKEN: ${{ secrets.PIPELINES_READ_TOKEN }}
           api_base_url: ${{ inputs.api_base_url }}
-
-      - name: Fetch Org Read Token
-        id: pipelines-customer-org-read-token
-        uses: gruntwork-io/pipelines-credentials@02e99677f9ec08dacc2cd06eeaad126b743c5527 # v1.3.1
-        with:
-          PIPELINES_TOKEN_PATH: pipelines-read/${{ github.repository_owner }}
-          FALLBACK_TOKEN: ${{ secrets.PIPELINES_READ_TOKEN }}
-          api_base_url: ${{ inputs.api_base_url }}
+          token_requests: |
+            [
+              {"name": "gruntwork_read", "path": "pipelines-read/gruntwork-io", "fallback_env": "PIPELINES_READ_TOKEN"},
+              {"name": "org_read", "path": "pipelines-read/${{ github.repository_owner }}", "fallback_env": "PIPELINES_READ_TOKEN"}
+            ]
 
       - name: Checkout Pipelines Actions
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -404,7 +395,7 @@ jobs:
           path: pipelines-actions
           repository: babylist/pipelines-actions
           ref: ${{ env.PIPELINES_ACTIONS_VERSION }}
-          token: ${{ steps.pipelines-customer-org-read-token.outputs.PIPELINES_TOKEN }}
+          token: ${{ fromJson(steps.pipelines-tokens.outputs.tokens_json || '{}').org_read }}
 
       - name: Download Infra-live repo as an artifact
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
@@ -416,8 +407,8 @@ jobs:
         id: gruntwork_context
         uses: ./pipelines-actions/.github/actions/pipelines-bootstrap
         with:
-          PIPELINES_GRUNTWORK_READ_TOKEN: ${{ steps.pipelines-gruntwork-read-token.outputs.PIPELINES_TOKEN }}
-          PIPELINES_CUSTOMER_ORG_READ_TOKEN: ${{ steps.pipelines-customer-org-read-token.outputs.PIPELINES_TOKEN }}
+          PIPELINES_GRUNTWORK_READ_TOKEN: ${{ fromJson(steps.pipelines-tokens.outputs.tokens_json || '{}').gruntwork_read }}
+          PIPELINES_CUSTOMER_ORG_READ_TOKEN: ${{ fromJson(steps.pipelines-tokens.outputs.tokens_json || '{}').org_read }}
           working_directory: ${{ matrix.working_directory }}
           terragrunt_command: "init"
           branch: "main"
@@ -428,8 +419,8 @@ jobs:
         env:
           TERRAGRUNT_AUTH_PROVIDER_CMD: "pipelines auth terragrunt-credentials --ci github-actions --cloud aws --wd . --disk-cache-duration-minutes 10"
         with:
-          PIPELINES_GRUNTWORK_READ_TOKEN: ${{ steps.pipelines-gruntwork-read-token.outputs.PIPELINES_TOKEN }}
-          PIPELINES_CUSTOMER_ORG_READ_TOKEN: ${{ steps.pipelines-customer-org-read-token.outputs.PIPELINES_TOKEN }}
+          PIPELINES_GRUNTWORK_READ_TOKEN: ${{ fromJson(steps.pipelines-tokens.outputs.tokens_json || '{}').gruntwork_read }}
+          PIPELINES_CUSTOMER_ORG_READ_TOKEN: ${{ fromJson(steps.pipelines-tokens.outputs.tokens_json || '{}').org_read }}
           tf_binary: ${{ steps.gruntwork_context.outputs.tf_binary }}
           working_directory: ${{ steps.gruntwork_context.outputs.working_directory }}
           terragrunt_command: ${{ steps.gruntwork_context.outputs.terragrunt_command }}

@@ -48,22 +48,18 @@ jobs:
     outputs:
       units: ${{ steps.determine-units.outputs.units }}
     steps:
-      - name: Fetch Gruntwork Read Token
-        id: pipelines-gruntwork-read-token
-        uses: gruntwork-io/pipelines-credentials@02e99677f9ec08dacc2cd06eeaad126b743c5527 # v1.3.1
+      - name: Fetch Pipelines Tokens
+        id: pipelines-tokens
+        uses: gruntwork-io/pipelines-credentials@6b0ac7113cc225adb510ae9e2e61e4a8f536b5d2 # v2.1.0
+        env:
+          PIPELINES_READ_TOKEN: ${{ secrets.PIPELINES_READ_TOKEN }}
         with:
-          PIPELINES_TOKEN_PATH: "pipelines-read/gruntwork-io"
-          FALLBACK_TOKEN: ${{ secrets.PIPELINES_READ_TOKEN }}
           api_base_url: ${{ inputs.api_base_url }}
-
-
-      - name: Fetch Org Read Token
-        id: pipelines-customer-org-read-token
-        uses: gruntwork-io/pipelines-credentials@02e99677f9ec08dacc2cd06eeaad126b743c5527 # v1.3.1
-        with:
-          PIPELINES_TOKEN_PATH: pipelines-read/${{ github.repository_owner }}
-          FALLBACK_TOKEN: ${{ secrets.PIPELINES_READ_TOKEN }}
-          api_base_url: ${{ inputs.api_base_url }}
+          token_requests: |
+            [
+              {"name": "gruntwork_read", "path": "pipelines-read/gruntwork-io", "fallback_env": "PIPELINES_READ_TOKEN"},
+              {"name": "org_read", "path": "pipelines-read/${{ github.repository_owner }}", "fallback_env": "PIPELINES_READ_TOKEN"}
+            ]
 
       - name: Checkout Pipelines Actions
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -71,14 +67,14 @@ jobs:
           path: pipelines-actions
           repository: babylist/pipelines-actions
           ref: ${{ env.PIPELINES_ACTIONS_VERSION }}
-          token: ${{ steps.pipelines-customer-org-read-token.outputs.PIPELINES_TOKEN }}
+          token: ${{ fromJson(steps.pipelines-tokens.outputs.tokens_json || '{}').org_read }}
 
       - name: Check out repo code
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           path: infra-live-repo
           fetch-depth: 0
-          token: ${{ steps.pipelines-customer-org-read-token.outputs.PIPELINES_TOKEN }}
+          token: ${{ fromJson(steps.pipelines-tokens.outputs.tokens_json || '{}').org_read }}
 
       - name: Determine Units
         id: determine-units
@@ -99,21 +95,18 @@ jobs:
       JOB_NAME: Detect Drift in ${{ matrix.unit.path }}
     name: Detect Drift in ${{ matrix.unit.path }}
     steps:
-      - name: Fetch Gruntwork Read Token
-        id: pipelines-gruntwork-read-token
-        uses: gruntwork-io/pipelines-credentials@02e99677f9ec08dacc2cd06eeaad126b743c5527 # v1.3.1
+      - name: Fetch Pipelines Tokens
+        id: pipelines-tokens
+        uses: gruntwork-io/pipelines-credentials@6b0ac7113cc225adb510ae9e2e61e4a8f536b5d2 # v2.1.0
+        env:
+          PIPELINES_READ_TOKEN: ${{ secrets.PIPELINES_READ_TOKEN }}
         with:
-          PIPELINES_TOKEN_PATH: "pipelines-read/gruntwork-io"
-          FALLBACK_TOKEN: ${{ secrets.PIPELINES_READ_TOKEN }}
           api_base_url: ${{ inputs.api_base_url }}
-
-      - name: Fetch Org Read Token
-        id: pipelines-customer-org-read-token
-        uses: gruntwork-io/pipelines-credentials@02e99677f9ec08dacc2cd06eeaad126b743c5527 # v1.3.1
-        with:
-          PIPELINES_TOKEN_PATH: pipelines-read/${{ github.repository_owner }}
-          FALLBACK_TOKEN: ${{ secrets.PIPELINES_READ_TOKEN }}
-          api_base_url: ${{ inputs.api_base_url }}
+          token_requests: |
+            [
+              {"name": "gruntwork_read", "path": "pipelines-read/gruntwork-io", "fallback_env": "PIPELINES_READ_TOKEN"},
+              {"name": "org_read", "path": "pipelines-read/${{ github.repository_owner }}", "fallback_env": "PIPELINES_READ_TOKEN"}
+            ]
 
       - name: Checkout Pipelines Actions
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -121,21 +114,21 @@ jobs:
           path: pipelines-actions
           repository: babylist/pipelines-actions
           ref: ${{ env.PIPELINES_ACTIONS_VERSION }}
-          token: ${{ steps.pipelines-customer-org-read-token.outputs.PIPELINES_TOKEN }}
+          token: ${{ fromJson(steps.pipelines-tokens.outputs.tokens_json || '{}').org_read }}
 
       - name: Check out repo code
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           path: infra-live-repo
           fetch-depth: 0
-          token: ${{ steps.pipelines-customer-org-read-token.outputs.PIPELINES_TOKEN }}
+          token: ${{ fromJson(steps.pipelines-tokens.outputs.tokens_json || '{}').org_read }}
 
       - name: Execute Drift Detection
         id: determine-drift
         uses: ./pipelines-actions/.github/actions/pipelines-drift-detection-determine-drift
         with:
-          PIPELINES_GRUNTWORK_READ_TOKEN: ${{ steps.pipelines-gruntwork-read-token.outputs.PIPELINES_TOKEN }}
-          PIPELINES_CUSTOMER_ORG_READ_TOKEN: ${{ steps.pipelines-customer-org-read-token.outputs.PIPELINES_TOKEN }}
+          PIPELINES_GRUNTWORK_READ_TOKEN: ${{ fromJson(steps.pipelines-tokens.outputs.tokens_json || '{}').gruntwork_read }}
+          PIPELINES_CUSTOMER_ORG_READ_TOKEN: ${{ fromJson(steps.pipelines-tokens.outputs.tokens_json || '{}').org_read }}
           UNIT_ID: ${{ matrix.unit.id }}
           UNIT_PATH: ${{ matrix.unit.path }}
           JOB_NAME: ${{ env.JOB_NAME }}
@@ -146,29 +139,20 @@ jobs:
     runs-on: ${{ fromJSON(inputs.runner) }}
     needs: pipelines_drift_detection
     steps:
-      - name: Fetch Gruntwork Read Token
-        id: pipelines-gruntwork-read-token
-        uses: gruntwork-io/pipelines-credentials@02e99677f9ec08dacc2cd06eeaad126b743c5527 # v1.3.1
+      - name: Fetch Pipelines Tokens
+        id: pipelines-tokens
+        uses: gruntwork-io/pipelines-credentials@6b0ac7113cc225adb510ae9e2e61e4a8f536b5d2 # v2.1.0
+        env:
+          PIPELINES_READ_TOKEN: ${{ secrets.PIPELINES_READ_TOKEN }}
+          PR_CREATE_TOKEN: ${{ secrets.PR_CREATE_TOKEN }}
         with:
-          PIPELINES_TOKEN_PATH: "pipelines-read/gruntwork-io"
-          FALLBACK_TOKEN: ${{ secrets.PIPELINES_READ_TOKEN }}
           api_base_url: ${{ inputs.api_base_url }}
-
-      - name: Fetch Org Read Token
-        id: pipelines-customer-org-read-token
-        uses: gruntwork-io/pipelines-credentials@02e99677f9ec08dacc2cd06eeaad126b743c5527 # v1.3.1
-        with:
-          PIPELINES_TOKEN_PATH: pipelines-read/${{ github.repository_owner }}
-          FALLBACK_TOKEN: ${{ secrets.PIPELINES_READ_TOKEN }}
-          api_base_url: ${{ inputs.api_base_url }}
-
-      - name: Fetch Create PR Token
-        id: pipelines-propose-infra-change-token
-        uses: gruntwork-io/pipelines-credentials@02e99677f9ec08dacc2cd06eeaad126b743c5527 # v1.3.1
-        with:
-          PIPELINES_TOKEN_PATH: propose-infra-change/${{ github.repository_owner }}
-          FALLBACK_TOKEN: ${{ secrets.PR_CREATE_TOKEN }}
-          api_base_url: ${{ inputs.api_base_url }}
+          token_requests: |
+            [
+              {"name": "gruntwork_read", "path": "pipelines-read/gruntwork-io", "fallback_env": "PIPELINES_READ_TOKEN"},
+              {"name": "org_read", "path": "pipelines-read/${{ github.repository_owner }}", "fallback_env": "PIPELINES_READ_TOKEN"},
+              {"name": "propose_infra_change", "path": "propose-infra-change/${{ github.repository_owner }}", "fallback_env": "PR_CREATE_TOKEN"}
+            ]
 
       - name: Checkout Pipelines Actions
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -176,20 +160,20 @@ jobs:
           path: pipelines-actions
           repository: babylist/pipelines-actions
           ref: ${{ env.PIPELINES_ACTIONS_VERSION }}
-          token: ${{ steps.pipelines-customer-org-read-token.outputs.PIPELINES_TOKEN }}
+          token: ${{ fromJson(steps.pipelines-tokens.outputs.tokens_json || '{}').org_read }}
 
       - name: Check out repo code
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           path: infra-live-repo
           fetch-depth: 0
-          token: ${{ steps.pipelines-customer-org-read-token.outputs.PIPELINES_TOKEN }}
+          token: ${{ fromJson(steps.pipelines-tokens.outputs.tokens_json || '{}').org_read }}
 
       - name: "Consolidate Jobs"
         id: consolidate-jobs
         uses: ./pipelines-actions/.github/actions/pipelines-drift-detection-consolidate-jobs
         with:
           PATH_FILTER: ${{ inputs.path }}
-          PIPELINES_GRUNTWORK_READ_TOKEN: ${{ steps.pipelines-gruntwork-read-token.outputs.PIPELINES_TOKEN }}
-          PR_CREATE_TOKEN: ${{ steps.pipelines-propose-infra-change-token.outputs.PIPELINES_TOKEN }}
+          PIPELINES_GRUNTWORK_READ_TOKEN: ${{ fromJson(steps.pipelines-tokens.outputs.tokens_json || '{}').gruntwork_read }}
+          PR_CREATE_TOKEN: ${{ fromJson(steps.pipelines-tokens.outputs.tokens_json || '{}').propose_infra_change }}
           BRANCH_NAME: ${{ inputs.branch-name }}
