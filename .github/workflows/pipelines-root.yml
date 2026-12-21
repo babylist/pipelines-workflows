@@ -160,6 +160,10 @@ jobs:
     runs-on: ${{ fromJSON(inputs.runner) }}
     # GHA can't check for length, so we just check if there is an item in the 0 index
     if: fromJson(needs.pipelines_orchestrate.outputs.pipelines_jobs)[0] != null
+    # Babylist: pushes to the deploy branch apply, so they run in the main-only pipelines-apply
+    # environment whose OIDC subject the apply roles trust. Pull request plans run without an
+    # environment so the branch policy doesn't block them.
+    environment: &apply-environment ${{ github.event_name == 'push' && 'pipelines-apply' || '' }}
     strategy:
       fail-fast: false
       matrix:
@@ -361,6 +365,7 @@ jobs:
     runs-on: ${{ fromJSON(inputs.runner) }}
     # GHA can't check for length, so we just check if there is an item in the 0 index
     if: fromJson(needs.pipelines_orchestrate.outputs.pipelines_jobs)[0].NewAccounts[0] != null
+    environment: *apply-environment
     strategy:
       fail-fast: false
       matrix:
@@ -481,6 +486,7 @@ jobs:
     runs-on: ${{ fromJSON(inputs.runner) }}
     # GHA can't check for length, so we just check if there is an item in the 0 index
     if: ${{ fromJson(needs.pipelines_orchestrate.outputs.pipelines_jobs)[0].NewAccounts[0] != null && needs.pipelines_execute.outputs.delegate_management == 'true' && needs.pipelines_execute.outputs.terragrunt_command == 'run-all apply' }}
+    environment: *apply-environment
     steps:
       - name: Fetch Pipelines Tokens
         id: pipelines-tokens

@@ -53,6 +53,8 @@ jobs:
     name: Unlock a single TF State
     if: ${{ !inputs.unlock_all }}
     runs-on: ${{ fromJSON(inputs.runner) }}
+    # Babylist: unlocking uses the apply role, which trusts only the main-only pipelines-apply environment.
+    environment: pipelines-apply
     steps:
       - name: Fetch Pipelines Tokens
         id: pipelines-tokens
@@ -181,6 +183,7 @@ jobs:
     name: Unlock all TF State files
     if: ${{ inputs.unlock_all }}
     runs-on: ${{ fromJSON(inputs.runner) }}
+    environment: pipelines-apply
     steps:
       - name: Fetch Pipelines Tokens
         id: pipelines-tokens
