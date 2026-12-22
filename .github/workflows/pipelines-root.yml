@@ -248,6 +248,9 @@ jobs:
         id: provision_new_account
         if: ${{ steps.gruntwork_context.outputs.action == 'PROVISION_ACCOUNT' }}
         uses: ./pipelines-actions/.github/actions/pipelines-provision-account-action
+        env:
+          # gruntwork-install (fetch) reads GITHUB_OAUTH_TOKEN rather than GITHUB_TOKEN.
+          GITHUB_OAUTH_TOKEN: ${{ fromJson(steps.pipelines-tokens.outputs.tokens_json || '{}').gruntwork_read }}
         with:
           PIPELINES_GRUNTWORK_READ_TOKEN: ${{ fromJson(steps.pipelines-tokens.outputs.tokens_json || '{}').gruntwork_read }}
           PIPELINES_CUSTOMER_ORG_READ_TOKEN: ${{ fromJson(steps.pipelines-tokens.outputs.tokens_json || '{}').org_read }}
